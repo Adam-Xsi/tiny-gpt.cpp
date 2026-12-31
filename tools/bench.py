@@ -153,7 +153,7 @@ def main() -> None:
 
     cfg, vocab, w = load_tgpt(args.model)
     sess = NumpySession(cfg, vocab, w)
-    prompt = "My dear Watson, "
+    prompt = "It was a cold night in London, and "
 
     # Warmup
     sess.reset()

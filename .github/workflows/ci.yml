@@ -21,7 +21,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
       - name: CLI smoke test
-        run: ./build/tiny-gpt --model model/sherlock.tgpt --prompt "My dear Watson" --n 64 --seed 42
+        run: ./build/tiny-gpt --model model/sherlock.tgpt --prompt "It was a cold night in London, and " --n 64 --seed 42
 
   sanitizers:
     runs-on: ubuntu-latest

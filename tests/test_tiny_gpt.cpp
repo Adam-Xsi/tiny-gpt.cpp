@@ -53,7 +53,7 @@ void test_model_metadata(const tiny_gpt::Model& model) {
     check(c.d_model == 128, "d_model == 128");
     check(model.num_params() == 813568, "num_params == 813568");
 
-    const std::string sample = "My dear Watson, 1891!";
+    const std::string sample = "It was a cold night in London, 1891!";
     auto ids = model.encode(sample);
     check(model.decode(ids) == sample, "encode/decode round-trip");
     std::cout << "PASS: test_model_metadata\n";
@@ -114,7 +114,7 @@ void test_reference_parity(const tiny_gpt::Model& model, const std::string& fixt
 }
 
 void test_kv_cache_and_window(const tiny_gpt::Model& model) {
-    auto ids = model.encode("My dear Watson, the game is afoot.");
+    auto ids = model.encode("It was a cold night in London, the game is afoot.");
     tiny_gpt::Session s_seq(model);
     tiny_gpt::Session s_inc(model);
 
@@ -152,8 +152,8 @@ void test_kv_cache_and_window(const tiny_gpt::Model& model) {
 void test_sampling_determinism(const tiny_gpt::Model& model) {
     tiny_gpt::Session s1(model), s2(model);
     tiny_gpt::SampleOptions opts{.temperature = 0.8f, .top_k = 20, .seed = 12345};
-    std::string a = s1.generate("My dear Watson", 64, opts);
-    std::string b = s2.generate("My dear Watson", 64, opts);
+    std::string a = s1.generate("It was a cold night in London, and ", 64, opts);
+    std::string b = s2.generate("It was a cold night in London, and ", 64, opts);
     check(a == b, "seeded sampling is deterministic");
 
     tiny_gpt::Session sg1(model), sg2(model);
