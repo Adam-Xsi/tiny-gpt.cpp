@@ -11,7 +11,7 @@ int main(int argc, char** argv) {
     std::string model_path = argc > 1 ? argv[1] : "model/sherlock.tgpt";
     int n_tokens = argc > 2 ? std::stoi(argv[2]) : 200;
     int runs = argc > 3 ? std::stoi(argv[3]) : 7;
-    const std::string prompt = "My dear Watson, ";
+    const std::string prompt = "It was a cold night in London, and ";
 
     tiny_gpt::Model model = tiny_gpt::Model::load_file(model_path);
     tiny_gpt::Session session(model);

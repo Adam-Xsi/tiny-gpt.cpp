@@ -11,7 +11,7 @@ namespace {
 void print_usage(const char* argv0) {
     std::cerr << "Usage: " << argv0 << " [options]\n"
               << "  --model <path>     Path to .tgpt weights (default: model/sherlock.tgpt)\n"
-              << "  --prompt <text>    Prompt text (default: \"My dear Watson, \")\n"
+              << "  --prompt <text>    Prompt text (default: \"It was a cold night in London, and \")\n"
               << "  --n <int>          Number of characters to generate (default: 200)\n"
               << "  --temp <float>     Sampling temperature, 0 for greedy (default: 0.8)\n"
               << "  --top-k <int>      Top-k sampling, 0 disables (default: 0)\n"
@@ -24,7 +24,7 @@ void print_usage(const char* argv0) {
 
 int main(int argc, char** argv) {
     std::string model_path = "model/sherlock.tgpt";
-    std::string prompt = "My dear Watson, ";
+    std::string prompt = "It was a cold night in London, and ";
     int n_tokens = 200;
     tiny_gpt::SampleOptions opts;
     bool quiet = false;
