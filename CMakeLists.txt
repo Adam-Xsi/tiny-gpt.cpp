@@ -52,4 +52,11 @@ if(BUILD_TESTING)
             ${CMAKE_CURRENT_SOURCE_DIR}/model/sherlock.tgpt
             ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/reference.bin
     )
+    add_test(
+        NAME tiny_gpt_cli_validation
+        COMMAND ${CMAKE_COMMAND}
+            -DCLI=$<TARGET_FILE:tiny-gpt>
+            -DMODEL=${CMAKE_CURRENT_SOURCE_DIR}/model/sherlock.tgpt
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cli.cmake
+    )
 endif()
