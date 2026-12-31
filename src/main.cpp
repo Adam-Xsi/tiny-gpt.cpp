@@ -6,6 +6,34 @@
 #include <iostream>
 #include <string>
 
+#include <charconv>
+#include <cmath>
+#include <string_view>
+#include <type_traits>
+
+namespace {
+template <typename T>
+T parse_cli_number(const char* flag, const char* value, bool positive = false) {
+    std::string_view s(value);
+    T result{};
+    auto [end, ec] = std::from_chars(s.data(), s.data() + s.size(), result);
+    bool valid = !s.empty() && ec == std::errc{} && end == s.data() + s.size();
+    if (valid) {
+        if constexpr (std::is_floating_point_v<T>) {
+            valid = std::isfinite(result);
+        }
+        valid = valid && (positive ? result > T{} : result >= T{});
+    }
+    if (!valid) {
+        std::cerr << "Invalid value for " << flag << ": " << value
+                  << (positive ? " (expected a finite number greater than 0)" : " (expected a finite nonnegative number)")
+                  << "\n";
+        std::exit(2);
+    }
+    return result;
+}
+}
+
 namespace {
 
 void print_usage(const char* argv0) {
@@ -47,13 +75,13 @@ int main(int argc, char** argv) {
         } else if (arg == "--prompt") {
             prompt = need("--prompt");
         } else if (arg == "--n") {
-            n_tokens = std::stoi(need("--n"));
+            n_tokens = parse_cli_number<int>("--n", need("--n"));
         } else if (arg == "--temp" || arg == "--temperature") {
-            opts.temperature = std::stof(need("--temp"));
+            opts.temperature = decltype(opts.temperature)(parse_cli_number<float>(arg.c_str(), need(arg.c_str())));
         } else if (arg == "--top-k") {
-            opts.top_k = std::stoi(need("--top-k"));
+            opts.top_k = decltype(opts.top_k)(parse_cli_number<int>("--top-k", need("--top-k")));
         } else if (arg == "--seed") {
-            opts.seed = std::stoull(need("--seed"));
+            opts.seed = parse_cli_number<std::remove_cvref_t<decltype(opts.seed)>>("--seed", need("--seed"));
         } else if (arg == "--quiet") {
             quiet = true;
         } else {

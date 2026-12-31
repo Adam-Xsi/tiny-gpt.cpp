@@ -86,11 +86,13 @@
     let computeMs = 0;
     let text = "";
     const batchSize = 20;
+    const budgetMs = 12;
 
     function tick() {
       if (!running) return;
       const t0 = performance.now();
       for (let i = 0; i < batchSize && generated < target; i++) {
+        if (i > 0 && performance.now() - t0 >= budgetMs) break;
         const ch = Module._tgpt_step(temp, topk);
         if (ch < 0) {
           stopGeneration();
@@ -153,7 +155,8 @@
       Module = mod;
       statusEl.textContent = "READY";
       runBtn.disabled = false;
-      startGeneration();
+      const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
+      if (!mobile) startGeneration();
     } catch (err) {
       statusEl.textContent = "LOAD ERROR";
       runMetaEl.textContent = String(err.message || err);
