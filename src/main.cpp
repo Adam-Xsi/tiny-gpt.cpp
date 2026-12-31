@@ -1,10 +1,16 @@
 #include "tiny_gpt.hpp"
 
+#include <cerrno>
+#include <cctype>
 #include <chrono>
+#include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <string>
+#include <limits>
+#include <type_traits>
 
 namespace {
 
@@ -20,6 +26,54 @@ void print_usage(const char* argv0) {
               << "  -h, --help         Show this help\n";
 }
 
+[[noreturn]] void fail(const std::string& message) {
+    std::cerr << "Error: " << message << "\n";
+    std::exit(2);
+}
+
+// Strict decimal parsing: the whole string must be a number, no spaces or trailing characters.
+template <typename T>
+T parse_integer(const char* flag, const char* value) {
+    const std::string text(value);
+    errno = 0;
+    char* end = nullptr;
+    long long parsed = 0;
+    unsigned long long uparsed = 0;
+    bool ok = false;
+    if (!text.empty() && text[0] != '+' && !std::isspace(static_cast<unsigned char>(text[0])) &&
+        (std::is_unsigned_v<T> ? text[0] != '-' : true)) {
+        if constexpr (std::is_unsigned_v<T>) {
+            uparsed = std::strtoull(text.c_str(), &end, 10);
+            ok = end == text.c_str() + text.size() && uparsed <= std::numeric_limits<T>::max();
+        } else {
+            parsed = std::strtoll(text.c_str(), &end, 10);
+            ok = end == text.c_str() + text.size() && parsed >= std::numeric_limits<T>::min() &&
+                 parsed <= static_cast<long long>(std::numeric_limits<T>::max());
+        }
+    }
+    if (!ok || errno == ERANGE) {
+        fail(std::string("invalid value for ") + flag + ": \"" + text + "\" (expected an integer)");
+    }
+    return std::is_unsigned_v<T> ? static_cast<T>(uparsed) : static_cast<T>(parsed);
+}
+
+float parse_temperature(const char* value) {
+    const std::string text(value);
+    errno = 0;
+    char* end = nullptr;
+    double out = 0.0;
+    if (!text.empty() && !std::isspace(static_cast<unsigned char>(text[0]))) {
+        out = std::strtod(text.c_str(), &end);
+    }
+    if (text.empty() || std::isspace(static_cast<unsigned char>(text[0])) || end != text.c_str() + text.size() || errno == ERANGE || !std::isfinite(out)) {
+        fail("invalid value for --temp: \"" + text + "\" (expected a finite number)");
+    }
+    if (out < 0.0) {
+        fail("--temp must be 0 or greater, got \"" + text + "\"");
+    }
+    return static_cast<float>(out);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -33,8 +87,7 @@ int main(int argc, char** argv) {
         std::string arg = argv[i];
         auto need = [&](const char* flag) -> const char* {
             if (i + 1 >= argc) {
-                std::cerr << "Missing value for " << flag << "\n";
-                std::exit(1);
+                fail(std::string("missing value for ") + flag);
             }
             return argv[++i];
         };
@@ -47,13 +100,21 @@ int main(int argc, char** argv) {
         } else if (arg == "--prompt") {
             prompt = need("--prompt");
         } else if (arg == "--n") {
-            n_tokens = std::stoi(need("--n"));
+            const char* value = need("--n");
+            n_tokens = parse_integer<int>("--n", value);
+            if (n_tokens <= 0) {
+                fail(std::string("--n must be greater than 0, got \"") + value + "\"");
+            }
         } else if (arg == "--temp" || arg == "--temperature") {
-            opts.temperature = std::stof(need("--temp"));
+            opts.temperature = parse_temperature(need("--temp"));
         } else if (arg == "--top-k") {
-            opts.top_k = std::stoi(need("--top-k"));
+            const char* value = need("--top-k");
+            opts.top_k = parse_integer<int>("--top-k", value);
+            if (opts.top_k < 0) {
+                fail(std::string("--top-k must be 0 or greater, got \"") + value + "\"");
+            }
         } else if (arg == "--seed") {
-            opts.seed = std::stoull(need("--seed"));
+            opts.seed = parse_integer<std::uint64_t>("--seed", need("--seed"));
         } else if (arg == "--quiet") {
             quiet = true;
         } else {

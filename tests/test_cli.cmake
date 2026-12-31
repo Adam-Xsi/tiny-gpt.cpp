@@ -1,0 +1,41 @@
+# CLI argument validation checks. Run with:
+#   cmake -DCLI=<path to tiny-gpt> -DMODEL=<path to model> -P tests/test_cli.cmake
+if(NOT CLI OR NOT MODEL)
+  message(FATAL_ERROR "CLI and MODEL must be set")
+endif()
+
+function(expect_failure label)
+  execute_process(COMMAND ${CLI} --model ${MODEL} --quiet ${ARGN}
+                  RESULT_VARIABLE rc ERROR_VARIABLE err OUTPUT_VARIABLE out)
+  if(NOT rc STREQUAL "2")
+    message(FATAL_ERROR "${label}: expected exit code 2, got '${rc}'\n${err}")
+  endif()
+  if(NOT err MATCHES "^Error: ")
+    message(FATAL_ERROR "${label}: expected an 'Error:' message, got:\n${err}")
+  endif()
+  if(out MATCHES "terminate|cold night")
+    message(FATAL_ERROR "${label}: unexpected output:\n${out}")
+  endif()
+  message(STATUS "${label}: exit ${rc}, ${err}")
+endfunction()
+
+expect_failure("--n abc" --n abc)
+expect_failure("--n -5" --n -5)
+expect_failure("--n 0" --n 0)
+expect_failure("--n 12abc" --n 12abc)
+expect_failure("--n missing" --n)
+expect_failure("--temp nan" --temp nan)
+expect_failure("--temp inf" --temp inf)
+expect_failure("--temp abc" --temp abc)
+expect_failure("--temp -1" --temp -1)
+expect_failure("--top-k -1" --top-k -1)
+expect_failure("--top-k x" --top-k x)
+expect_failure("--seed -1" --seed -1)
+expect_failure("--seed abc" --seed abc)
+
+execute_process(COMMAND ${CLI} --model ${MODEL} --quiet --n 16 --temp 0.8 --top-k 5 --seed 42
+                RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc STREQUAL "0" OR out STREQUAL "")
+  message(FATAL_ERROR "valid arguments: expected exit code 0 and output, got '${rc}'\n${err}")
+endif()
+message(STATUS "valid arguments: exit 0")
