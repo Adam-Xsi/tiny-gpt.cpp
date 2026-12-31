@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tiny-gpt.cpp - C++20 / WebAssembly GPT</title>
+  <meta name="description" content="Dependency-free C++20 inference engine for an 813K-parameter character-level GPT, compiled to WebAssembly.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-square" aria-hidden="true"></span>
+        <span class="brand-name">玄武</span>
+      </div>
+      <nav class="nav" aria-label="Links">
+        <a href="https://github.com/Adam-Xsi/tiny-gpt.cpp" target="_blank" rel="noopener">GITHUB</a>
+        <a href="https://github.com/Adam-Xsi/attention-lab" target="_blank" rel="noopener">ATTENTION-LAB</a>
+        <span class="nav-tag">WASM ENGINE</span>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">C++20 / WEBASSEMBLY INFERENCE ENGINE</p>
+      <h1>tiny-gpt.cpp</h1>
+      <p class="lead">
+        813,568-parameter Sherlock Holmes character-level GPT from attention-lab, ported to dependency-free C++20 and compiled to WebAssembly. Runs locally in your browser.
+      </p>
+    </section>
+
+    <main class="workspace">
+      <div class="panel controls-panel">
+        <div class="panel-head">
+          <span class="label">PROMPT &amp; PARAMETERS</span>
+          <span class="status" id="status" role="status" aria-live="polite">LOADING WASM...</span>
+        </div>
+
+        <label class="field-label" for="prompt">PROMPT</label>
+        <textarea id="prompt" rows="3" spellcheck="false">My dear Watson, </textarea>
+
+        <div class="presets" aria-label="Sample prompts">
+          <button type="button" class="chip" data-prompt="My dear Watson, ">MY DEAR WATSON</button>
+          <button type="button" class="chip" data-prompt="Holmes sat by the fire ">HOLMES BY THE FIRE</button>
+          <button type="button" class="chip" data-prompt="In Baker Street, ">BAKER STREET</button>
+          <button type="button" class="chip" data-prompt="The case was ">THE CASE WAS</button>
+        </div>
+
+        <div class="sliders">
+          <div class="control">
+            <div class="control-row">
+              <label class="field-label" for="tokens">TOKENS</label>
+              <span class="val" id="tokens-val">200</span>
+            </div>
+            <input id="tokens" type="range" min="50" max="400" step="10" value="200">
+          </div>
+
+          <div class="control">
+            <div class="control-row">
+              <label class="field-label" for="temp">TEMPERATURE</label>
+              <span class="val" id="temp-val">0.80</span>
+            </div>
+            <input id="temp" type="range" min="0" max="1.5" step="0.05" value="0.8">
+          </div>
+
+          <div class="control">
+            <div class="control-row">
+              <label class="field-label" for="topk">TOP-K (0 = OFF)</label>
+              <span class="val" id="topk-val">0</span>
+            </div>
+            <input id="topk" type="range" min="0" max="40" step="1" value="0">
+          </div>
+
+          <div class="control">
+            <div class="control-row">
+              <label class="field-label" for="seed">SEED</label>
+              <span class="val">UINT32</span>
+            </div>
+            <input id="seed" type="number" min="0" max="999999" value="42">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="run-btn" disabled>GENERATE</button>
+          <button type="button" class="btn-secondary" id="stop-btn" disabled>STOP</button>
+          <button type="button" class="btn-secondary" id="clear-btn">CLEAR</button>
+        </div>
+      </div>
+
+      <div class="panel output-panel">
+        <div class="panel-head">
+          <span class="label">LIVE OUTPUT</span>
+          <span class="meta-inline" id="run-meta">READY</span>
+        </div>
+        <div class="output-box" id="output" aria-live="polite"><span class="out-prompt" id="out-prompt"></span><span class="out-gen" id="out-gen"></span><span class="cursor" id="cursor" aria-hidden="true"></span></div>
+      </div>
+    </main>
+
+    <section class="metrics" aria-label="Engine metrics">
+      <div class="metric">
+        <span class="label">THROUGHPUT</span>
+        <strong class="metric-val accent" id="m-tps">-</strong>
+        <span class="metric-sub">TOKENS / SEC (WASM)</span>
+      </div>
+      <div class="metric">
+        <span class="label">GENERATED</span>
+        <strong class="metric-val" id="m-count">0</strong>
+        <span class="metric-sub">CHARACTERS</span>
+      </div>
+      <div class="metric">
+        <span class="label">ARCHITECTURE</span>
+        <strong class="metric-val">4L / 4H / 128D</strong>
+        <span class="metric-sub">813,568 PARAMS</span>
+      </div>
+      <div class="metric">
+        <span class="label">WEIGHTS</span>
+        <strong class="metric-val">1.63 MB</strong>
+        <span class="metric-sub">TGPT V1 BINARY</span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>玄武 · AI/SI &amp; modeling engineer</span>
+      <span>BUILT FROM SCRATCH IN C++20 · MIT LICENSE</span>
+    </footer>
+  </div>
+
+  <script src="tiny_gpt.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

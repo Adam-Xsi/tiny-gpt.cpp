@@ -33,3 +33,13 @@ jobs:
         run: cmake --build build-san --parallel
       - name: Test
         run: ctest --test-dir build-san --output-on-failure
+
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: Build WebAssembly demo
+        run: bash tools/build_wasm.sh
+      - name: Verify artifacts
+        run: test -s docs/tiny_gpt.wasm && test -s docs/tiny_gpt.js && test -s docs/sherlock.tgpt
